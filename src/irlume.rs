@@ -1,11 +1,10 @@
 //! Client for the `irlumed` Unix socket.
 //!
-//! The bridge sends `Health` and `Authenticate` only. It never sends
-//! `UnsealPassword`, so a face match cannot release the login secret.
+//! Sends `Health` and `Authenticate` only. `UnsealPassword` releases the
+//! login secret, so this client does not send it.
 //!
-//! `service` is `login`, a greeter name. On an IR camera that is the secure
-//! tier and the request is allowed. On an RGB-only camera Irlume refuses
-//! greeter authentication and limits the face to the lock screen.
+//! `service` is `login`, a greeter name. The secure tier accepts it. The
+//! convenience tier refuses it and keeps the face on the lock screen.
 
 use std::io::{self, Read, Write};
 use std::os::unix::net::UnixStream;
@@ -15,7 +14,7 @@ use std::time::Duration;
 use serde_json::{json, Value};
 
 pub const DEFAULT_SOCKET: &str = "/run/irlume.sock";
-/// Greeter class: IR secure tier accepts it, RGB convenience does not.
+/// Greeter service name. The secure tier accepts it. The convenience tier refuses it.
 pub const PASSKEY_SERVICE: &str = "login";
 
 const MAX_RESPONSE: usize = 1024 * 1024;
@@ -213,7 +212,6 @@ mod tests {
             b"{\"AuthResult\":{\"granted\":true,\"score\":0.9,\"live\":true,\"reason\":\"matched\",\"refused_by_policy\":false,\"situation\":\"\"}}\n"
                 .to_vec(),
         ]);
-        // The accept thread needs the socket to exist, which bind already did.
         let health = health(&path).unwrap();
         assert_eq!(health.tier, "secure");
         assert_eq!(health.ir_pad.as_deref(), Some("loaded"));

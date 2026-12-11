@@ -1,7 +1,7 @@
-//! Canonical CBOR for the subset CTAP2 responses use.
+//! Canonical CBOR for CTAP2 responses.
 //!
-//! Map keys are ordered by the CTAP rule: shorter canonical encoding first,
-//! then bytewise. Incoming messages are parsed with ciborium.
+//! Map keys follow the CTAP order: shorter encoding first, then bytewise.
+//! Incoming messages are parsed with ciborium.
 
 use ciborium::value::Value;
 

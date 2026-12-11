@@ -22,8 +22,8 @@ Usage: install.sh [options]
   --no-modprobe      do not load uhid or reload udev
   -h, --help         show this help
 
-A checkout builds target/release/irlume-passkey. Anywhere else, the script
-downloads the latest x86_64 release. Existing passkeys are not touched.
+A checkout builds target/release/irlume-passkey. Any other run downloads
+the latest x86_64 release. Passkeys already on disk stay there.
 EOF
 }
 

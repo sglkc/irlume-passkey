@@ -1,9 +1,8 @@
 //! Discoverable passkeys on disk.
 //!
-//! The private key is a P-256 scalar. File mode is `0600` and the directory
-//! mode is `0700`. Holding the file is enough to sign: the bridge refuses to
-//! sign unless Irlume grants a live match, and that check is not enforced by
-//! the file itself.
+//! Each private key is a P-256 scalar. The directory is mode `0700` and the
+//! file is mode `0600`. Anyone who can read the file can sign. The face check
+//! is in the bridge process, not in the file.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Seek, SeekFrom, Write};

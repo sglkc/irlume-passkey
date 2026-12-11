@@ -1,8 +1,4 @@
-//! Irlume IR camera authentication as a browser passkey.
-//!
-//! The process is a CTAP2 HID authenticator. Browsers speak to it as a USB
-//! security key. Creating or using a passkey asks `irlumed` for a live IR
-//! face match.
+//! CTAP2 HID authenticator. A passkey ceremony asks `irlumed` for a live IR face match.
 
 use std::collections::VecDeque;
 use std::env;

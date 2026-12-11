@@ -1,5 +1,4 @@
-//! User verification. A passkey ceremony calls [`UserGate::confirm`] once,
-//! and the production gate asks `irlumed` for a live IR match.
+//! One [`UserGate::confirm`] per ceremony. The production gate asks `irlumed` for a live IR match.
 
 use std::path::PathBuf;
 use std::sync::mpsc;
@@ -16,10 +15,10 @@ pub enum GateDeny {
 }
 
 pub trait UserGate {
-    /// Block until the person at the IR camera is accepted.
+    /// Wait until Irlume accepts the face.
     ///
     /// `pulse` runs about every 200 ms. It sends the CTAP keepalive and
-    /// returns true when the browser cancelled the ceremony.
+    /// returns true if the browser cancelled.
     fn confirm(&mut self, pulse: &mut dyn FnMut() -> bool) -> Result<(), GateDeny>;
 }
 

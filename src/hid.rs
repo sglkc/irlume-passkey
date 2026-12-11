@@ -1,7 +1,7 @@
-//! CTAPHID packet codec. One 64-byte report is one packet.
+//! CTAPHID codec. One 64-byte report is one packet.
 //!
-//! The broadcast channel (`0xffffffff`) carries only `INIT`. The response to
-//! `INIT` is also on the broadcast channel and names the allocated channel.
+//! Only `INIT` uses the broadcast channel `0xffffffff`. The reply stays on
+//! that channel and names the allocated channel.
 
 pub const PACKET_LEN: usize = 64;
 pub const BROADCAST: u32 = 0xffff_ffff;
@@ -249,7 +249,7 @@ fn allocate_channel() -> u32 {
     }
 }
 
-/// Reassemble a sequence of packets the way a CTAP host does, for tests.
+/// Host-side reassembly for tests.
 pub fn reassemble(packets: &[[u8; PACKET_LEN]]) -> (u32, u8, Vec<u8>) {
     assert!(!packets.is_empty());
     let cid = u32::from_be_bytes(packets[0][0..4].try_into().unwrap());

@@ -140,9 +140,9 @@ fn remove(args: &mut impl Iterator<Item = String>) -> Result<(), irlume_passkey:
 fn print_help() {
     println!(
         "\
-irlume-passkey — IR camera user verification for browser passkeys
+irlume-passkey: IR camera user verification for browser passkeys
 
-  irlume-passkey run       present the virtual authenticator (default)
+  irlume-passkey run       run the bridge (default)
   irlume-passkey status    irlume tier, /dev/uhid access, stored passkeys
   irlume-passkey list      list stored passkeys
   irlume-passkey remove --rp <site>

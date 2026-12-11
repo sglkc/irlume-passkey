@@ -1,5 +1,5 @@
-//! The account Irlume should match. The daemon checks this name against the
-//! socket peer, so it has to be the name of the uid running the bridge.
+//! Username sent to Irlume. The daemon compares it with the socket peer, so
+//! this has to be the name for the uid running the bridge.
 
 use std::ffi::CStr;
 use std::io;

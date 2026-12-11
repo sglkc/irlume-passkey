@@ -1,4 +1,3 @@
-# /dev/uhid is a static node until the uhid module loads, and this file is
-# ordered before 73-seat-late.rules so the uaccess builtin runs on add and
-# on the change events logind sends when a seat becomes active.
+# Before 73-seat-late.rules. static_node covers the placeholder node.
+# uaccess runs on add and on the change event logind sends for an active seat.
 ACTION!="remove", KERNEL=="uhid", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uhid", GROUP="input", MODE="0660"

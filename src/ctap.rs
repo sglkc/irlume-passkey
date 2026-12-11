@@ -1,9 +1,8 @@
-//! CTAP 2.0/2.1 commands a browser sends to a passkey authenticator.
-//!
-//! Supported: `authenticatorGetInfo`, `authenticatorMakeCredential`,
+//! CTAP 2.0/2.1 commands: `authenticatorGetInfo`, `authenticatorMakeCredential`,
 //! `authenticatorGetAssertion`, `authenticatorGetNextAssertion`, and
-//! `authenticatorReset`. User verification is the Irlume IR camera. There is
-//! no PIN. Attestation is `none`.
+//! `authenticatorReset`.
+//!
+//! User verification is the Irlume IR camera, with no PIN. Attestation is `none`.
 
 use std::collections::VecDeque;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -47,7 +46,7 @@ const FLAG_AT: u8 = 0x40;
 const ES256: i64 = -7;
 const MAX_LIST: usize = 64;
 
-/// Stable AAGUID for this software authenticator.
+/// Fixed AAGUID for this authenticator.
 pub const AAGUID: [u8; 16] = [
     0x7f, 0x3a, 0x9c, 0x21, 0x4e, 0x18, 0x4b, 0x6d, 0x9a, 0x55, 0x1c, 0x0e, 0x8d, 0x4f, 0x2b, 0x17,
 ];
@@ -590,7 +589,7 @@ mod tests {
     fn authenticator(gate: ScriptedGate) -> Authenticator<ScriptedGate> {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("credentials.json");
-        // Leak the temp dir for the test process. The store owns the path.
+        // Dropping TempDir would delete the file. The store keeps the path.
         std::mem::forget(dir);
         let store = Store::open(path).unwrap();
         Authenticator::new(store, gate)
@@ -733,7 +732,7 @@ mod tests {
         let calls_after_make = auth.gate_mut().calls;
         let mut message = vec![GET_ASSERTION];
         message.extend(get_params("example.com", Some(false), None));
-        // uv follows up in the helper when up is Some(false): uv false.
+        // get_params copies `up` into `uv`, so this request is up:false and uv:false.
         let response = auth.handle(&message, &mut || false);
         assert_eq!(response[0], 0);
         assert_eq!(auth.gate_mut().calls, calls_after_make);

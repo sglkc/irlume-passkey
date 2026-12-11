@@ -1,7 +1,7 @@
 //! Virtual USB HID FIDO authenticator on `/dev/uhid`.
 //!
-//! Browsers already speak CTAP to any hidraw device whose report descriptor
-//! uses the FIDO usage page. Closing the file removes the device.
+//! A browser speaks CTAP to a hidraw device whose report descriptor uses the
+//! FIDO usage page. Closing this file removes the device.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
