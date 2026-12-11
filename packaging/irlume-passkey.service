@@ -1,0 +1,11 @@
+[Unit]
+Description=Irlume IR camera passkey bridge
+After=irlumed.service
+
+[Service]
+ExecStart=%h/.local/bin/irlume-passkey run
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

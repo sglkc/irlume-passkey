@@ -1,0 +1,54 @@
+name: Check
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+jobs:
+  check-build-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check format
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --locked --all-targets
+
+      - name: Build release
+        run: cargo build --release --locked
+
+      - name: Check install script
+        run: sh -n install.sh
+
+      - name: Install into a prefix
+        run: |
+          set -eu
+          ./install.sh \
+            --prefix "$RUNNER_TEMP/prefix" \
+            --system-root "$RUNNER_TEMP/sysroot" \
+            --no-service \
+            --no-modprobe
+          test -x "$RUNNER_TEMP/prefix/bin/irlume-passkey"
+          test -f "$RUNNER_TEMP/sysroot/etc/udev/rules.d/70-irlume-passkey.rules"
+          test -f "$RUNNER_TEMP/sysroot/etc/modules-load.d/irlume-passkey.conf"
+          "$RUNNER_TEMP/prefix/bin/irlume-passkey" help

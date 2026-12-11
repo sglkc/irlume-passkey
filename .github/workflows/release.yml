@@ -1,0 +1,98 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+      - "[0-9]+.[0-9]+.[0-9]+"
+      - "[0-9]+.[0-9]+.[0-9]+-*"
+
+env:
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish linux binary
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: x86_64-unknown-linux-gnu
+
+      - name: Check that the tag matches Cargo.toml
+        shell: bash
+        run: |
+          set -eu
+          tag="${GITHUB_REF_NAME#v}"
+          package_version=$(awk '
+            /^\[package\]/ { in_pkg = 1; next }
+            /^\[/ { in_pkg = 0 }
+            in_pkg && /^version = "/ {
+              sub(/^version = "/, "")
+              sub(/".*/, "")
+              print
+              exit
+            }
+          ' Cargo.toml)
+          if [ "$tag" != "$package_version" ]; then
+            echo "tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${package_version}" >&2
+            exit 1
+          fi
+
+      - name: Check format
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --locked --all-targets
+
+      - name: Build release
+        run: cargo build --release --locked --target x86_64-unknown-linux-gnu
+
+      - name: Package
+        run: |
+          set -eu
+          name="irlume-passkey-x86_64-unknown-linux-gnu"
+          stage="dist/${name}"
+          mkdir -p "${stage}/packaging"
+          cp target/x86_64-unknown-linux-gnu/release/irlume-passkey "${stage}/irlume-passkey"
+          cp packaging/70-irlume-passkey.rules \
+            packaging/irlume-passkey.conf \
+            packaging/irlume-passkey.service \
+            "${stage}/packaging/"
+          chmod 755 "${stage}/irlume-passkey"
+          tar -C dist -czf "dist/${name}.tar.gz" "${name}"
+          (cd dist && sha256sum "${name}.tar.gz" > checksums.txt)
+          sh -n install.sh
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag="${GITHUB_REF_NAME}"
+          files=(
+            dist/irlume-passkey-x86_64-unknown-linux-gnu.tar.gz
+            dist/checksums.txt
+            install.sh
+          )
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" --clobber "${files[@]}"
+          else
+            gh release create "$tag" \
+              --verify-tag \
+              --generate-notes \
+              --title "$tag" \
+              "${files[@]}"
+          fi
